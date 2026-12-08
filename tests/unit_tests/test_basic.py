@@ -13,7 +13,7 @@ class TestSigfd(unittest.TestCase):
     @unittest.skip("1")
     def test_sigset_create(self):
         """
-                Test that we can create a sigset object
+        Test that we can create a sigset object
         """
         assert SigSet() is not None
 

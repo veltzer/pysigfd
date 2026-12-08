@@ -26,7 +26,7 @@ crt: typing.Any = ffi.dlopen(None)
 
 
 def init() -> None:
-    """ Declare the C types and functions used by this module (called once at import) """
+    """Declare the C types and functions used by this module (called once at import)"""
     size = int(1024 / (8 * ffi.sizeof("unsigned long int")))
     ffi.cdef(f"""
         typedef unsigned int uint32_t;
@@ -70,7 +70,7 @@ init()
 
 class SigSet:
     """
-        This is a thin wrapper over sigsetops(3)
+    This is a thin wrapper over sigsetops(3)
     """
 
     def __init__(self, signals: _CDataBase | None = None) -> None:
@@ -80,23 +80,23 @@ class SigSet:
             self.sigset = signals
 
     def empty(self) -> None:
-        """ Initialize the signal set to empty """
+        """Initialize the signal set to empty"""
         crt.sigemptyset(self.sigset)
 
     def fill(self) -> None:
-        """ Initialize the signal set to full, including all signals """
+        """Initialize the signal set to full, including all signals"""
         crt.sigfillset(self.sigset)
 
     def add(self, sig: int) -> None:
-        """ Add the specified signal to the signal set """
+        """Add the specified signal to the signal set"""
         crt.sigaddset(self.sigset, sig)
 
     def remove(self, sig: int) -> None:
-        """ Remove the specified signal from the signal set """
+        """Remove the specified signal from the signal set"""
         crt.sigdelset(self.sigset, sig)
 
     def ismember(self, sig: int):
-        """ Test if the specified signal is a member of the signal set """
+        """Test if the specified signal is a member of the signal set"""
         return crt.sigismember(self.sigset, sig) == 1
 
     def get_sigs(self):
@@ -114,10 +114,10 @@ class SigSet:
 
 def sigprocmask(signals: SigSet, mode: int = SIG_SETMASK) -> SigSet:
     """
-        Examine and change blocked signals
-        - `signals` is a sigset object.
-        - `mode` controls how sigprocmask() interprets the signal mask (see
-        below)
+    Examine and change blocked signals
+    - `signals` is a sigset object.
+    - `mode` controls how sigprocmask() interprets the signal mask (see
+    below)
     """
     if mode not in [SIG_BLOCK, SIG_UNBLOCK, SIG_SETMASK]:
         raise ValueError("invalid mode")
@@ -132,9 +132,9 @@ def sigprocmask(signals: SigSet, mode: int = SIG_SETMASK) -> SigSet:
 
 class SigFd:
     """
-        signalfd(signal_set, [flags]) -> signalfd object
-        Create a signalfd object for receiving the set of signals specified as
-        a sigset object.
+    signalfd(signal_set, [flags]) -> signalfd object
+    Create a signalfd object for receiving the set of signals specified as
+    a sigset object.
     """
 
     def __init__(self, signals: SigSet, flags: int | None = None) -> None:
@@ -162,23 +162,23 @@ class SigFd:
         return False
 
     def fileno(self):
-        """ Return the integer file descriptor returned by signalfd(2). """
+        """Return the integer file descriptor returned by signalfd(2)."""
         return self.fd
 
     def close(self) -> None:
-        """ Close the signalfd object. It cannot be used after this call. """
+        """Close the signalfd object. It cannot be used after this call."""
         os.close(self.fd)
 
     def info(self) -> typing.Any:
         """
-            Return the next signalfd_siginfo structure available from the
-            signalfd file descriptor. The signalfd_siginfo structure has the
-            following attributes:
+        Return the next signalfd_siginfo structure available from the
+        signalfd file descriptor. The signalfd_siginfo structure has the
+        following attributes:
 
-            For example::
+        For example::
 
-                info = SigFd.info()
-                print "Received signal: %d" % info.ssi_signo
+            info = SigFd.info()
+            print "Received signal: %d" % info.ssi_signo
         """
         info = ffi.new("struct signalfd_siginfo *")
         buffer = ffi.buffer(info)
